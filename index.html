@@ -1283,34 +1283,7 @@ function cdpaPrintFrontBackIDCard(cfg){
   </style></head><body>
   <div class="card front"><div class="head"><img src="${logo}" class="logo" alt="CDPA Logo"><div class="heading"><div class="main">CHENNAI DISTRICT</div><div class="sub">POWERLIFTING ASSOCIATION</div><div class="estd">ESTD. 1975</div><div class="association-phone">☎ 9840868935</div></div></div><div class="${titleClass}">${escv(cfg.title)} ID CARD</div><div class="identity">${photo}<div class="details">${fields}</div></div>${cfg.phone?`<div class="contactline">☎ ${escv(cfg.phone)}</div>`:''}${validity}<div class="bottom"><div class="verify">${escv(identityLabel)}<br>CHENNAI DISTRICT POWERLIFTING ASSOCIATION<div style="margin-top:.35mm">${sig}</div></div></div><div class="footer">CDPA • ESTABLISHED 1975</div></div>
   <div class="card back"><div class="head"><img src="${logo}" class="logo" alt="CDPA Logo"><div class="heading"><div class="main">CHENNAI DISTRICT</div><div class="sub">POWERLIFTING ASSOCIATION</div><div class="estd">ESTD. 1975</div></div></div><div class="backbody"><div class="backtitle">${escv(cfg.title).toUpperCase()} ID CARD</div><div class="backcopy">This card identifies the registered ${escv(cfg.title).toLowerCase()} of the Chennai District Powerlifting Association (CDPA).</div><div class="backqr"><img src="${qrUrl}" alt="QR Code"><div>SCAN TO VERIFY</div></div><div class="backnote">If found, please return to CDPA.<br>Validity is subject to CDPA records and approval.<br><b>Health is Wealth</b></div></div><div class="footer">CDPA • ESTABLISHED 1975</div></div><button class="print" onclick="window.print()">Print / Save PDF — Front & Back</button>
-<style id="cdpa-pwa-install-style">
-#cdpaInstallPrompt{position:fixed;left:12px;right:12px;bottom:16px;z-index:99999;display:none;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid #d9c6a0;border-radius:14px;box-shadow:0 8px 30px #0003;font:14px Arial,sans-serif;color:#161616}
-#cdpaInstallPrompt .cdpa-pwa-copy{flex:1;min-width:0}#cdpaInstallPrompt strong{display:block;color:#690006;font-size:15px}#cdpaInstallPrompt button{border:0;border-radius:8px;padding:10px 13px;font-weight:700;background:#690006;color:#fff}#cdpaInstallPrompt button.cdpa-pwa-close{background:#eee;color:#333;padding:8px 10px}
-@media(min-width:760px){#cdpaInstallPrompt{left:auto;right:20px;max-width:390px}}
-</style>
-<div id="cdpaInstallPrompt" role="dialog" aria-label="Install CDPA app">
-  <div class="cdpa-pwa-copy"><strong>Install CDPA App</strong><span>Add CDPA to your home screen for quick access.</span></div>
-  <button id="cdpaInstallNow" type="button">Install</button>
-  <button id="cdpaInstallLater" class="cdpa-pwa-close" type="button" aria-label="Close">×</button>
-</div>
-<script id="cdpa-pwa-controller">
-(()=>{
-  let deferredPrompt=null;
-  const box=document.getElementById('cdpaInstallPrompt');
-  const installBtn=document.getElementById('cdpaInstallNow');
-  const closeBtn=document.getElementById('cdpaInstallLater');
-  const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
-  if(!standalone && box){
-    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;box.style.display='flex';});
-    installBtn?.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;box.style.display='none';});
-    window.addEventListener('appinstalled',()=>{box.style.display='none';deferredPrompt=null;});
-    closeBtn?.addEventListener('click',()=>{box.style.display='none';});
-  }
-  if('serviceWorker' in navigator && location.protocol==='https:') {
-    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('CDPA offline support registration failed:',err)));
-  }
-})();
-</script>
+
 
 </body></html>`);
   w.document.close();
@@ -4705,6 +4678,34 @@ async function cdpaLoadContactUpdateRequests(){
  const host=document.getElementById('cdpaContactUpdateAdminList');if(!host)return;if(!cdpaContentSession||!sb){host.textContent='Please log in as Admin.';return;}host.textContent='Loading…';
  try{const {data,error}=await sb.from('cdpa_contact_update_requests').select('*').eq('status','Pending').order('created_at',{ascending:false});if(error)throw error;host.replaceChildren();if(!data?.length){host.textContent='No pending contact update requests.';return;}data.forEach(r=>{const card=document.createElement('div');card.className='card';const proposed=r.proposed_details||{};const current=r.current_details||{};card.innerHTML='<h4>'+cdpaSafeText(r.application_no)+' ('+cdpaSafeText(r.applicant_type)+')</h4><p><b>Current:</b> '+cdpaSafeText(JSON.stringify(current))+'</p><p><b>Proposed:</b> '+cdpaSafeText(JSON.stringify(proposed))+'</p><label><input type="checkbox" class="cdpaContactIdentity"> Identity/documents verified</label><textarea class="cdpaContactIdentityNote" placeholder="Required: note how identity/documents were verified"></textarea><textarea class="cdpaContactRejectReason" placeholder="Required if rejecting"></textarea><button class="btn dark" type="button">Approve</button> <button class="btn" type="button">Reject</button>';const buttons=card.querySelectorAll('button');buttons[0].onclick=()=>cdpaReviewContactUpdate(r.id,'Approved',card);buttons[1].onclick=()=>cdpaReviewContactUpdate(r.id,'Rejected',card);host.append(card);});}catch(e){host.textContent='Could not load requests: '+(e.message||e);}}
 async function cdpaReviewContactUpdate(id,status,card){try{if(status==='Approved'&&!card.querySelector('.cdpaContactIdentity').checked)throw new Error('Confirm identity verification first.');if(status==='Approved'&&!card.querySelector('.cdpaContactIdentityNote').value.trim())throw new Error('Enter an identity verification note.');const reason=card.querySelector('.cdpaContactRejectReason').value.trim();if(status==='Rejected'&&!reason)throw new Error('Rejection reason is required.');if(!confirm('Confirm '+status+' contact update?'))return;const {data,error}=await sb.rpc('cdpa_contact_update_admin_review',{p_request_id:id,p_status:status,p_rejection_reason:status==='Rejected'?reason:null,p_identity_verified:card.querySelector('.cdpaContactIdentity').checked,p_identity_note:card.querySelector('.cdpaContactIdentityNote').value.trim()});if(error)throw error;if(!data?.success)throw new Error('Review was not confirmed.');const recipient=String(status==='Approved'?(data.proposed_details?.email||data.current_details?.email):(data.current_details?.email||data.proposed_details?.email)||'').trim();if(recipient){const {data:mail,error:mailError}=await sb.functions.invoke('cdpa-approval-notifications',{body:{notification_type:'contact_update',status,recipient_email:recipient,applicant_name:data.applicant_name||'Applicant',application_number:data.application_no,proposed_details:data.proposed_details,rejection_reason:reason}});if(mailError||mail?.success!==true)throw new Error('Decision saved, but notification email failed: '+(mailError?.message||mail?.error||'Email failed'));}alert(status+' saved'+(recipient?' and email sent.':'.'));await cdpaLoadContactUpdateRequests();}catch(e){alert(e.message||String(e));}}
+</script>
+<style id="cdpa-pwa-install-style">
+#cdpaInstallPrompt{position:fixed;left:12px;right:12px;bottom:16px;z-index:99999;display:none;align-items:center;gap:12px;padding:12px 14px;background:#fff;border:1px solid #d9c6a0;border-radius:14px;box-shadow:0 8px 30px #0003;font:14px Arial,sans-serif;color:#161616}
+#cdpaInstallPrompt .cdpa-pwa-copy{flex:1;min-width:0}#cdpaInstallPrompt strong{display:block;color:#690006;font-size:15px}#cdpaInstallPrompt button{border:0;border-radius:8px;padding:10px 13px;font-weight:700;background:#690006;color:#fff}#cdpaInstallPrompt button.cdpa-pwa-close{background:#eee;color:#333;padding:8px 10px}
+@media(min-width:760px){#cdpaInstallPrompt{left:auto;right:20px;max-width:390px}}
+</style>
+<div id="cdpaInstallPrompt" role="dialog" aria-label="Install CDPA app">
+  <div class="cdpa-pwa-copy"><strong>Install CDPA App</strong><span>Add CDPA to your home screen for quick access.</span></div>
+  <button id="cdpaInstallNow" type="button">Install</button>
+  <button id="cdpaInstallLater" class="cdpa-pwa-close" type="button" aria-label="Close">×</button>
+</div>
+<script id="cdpa-pwa-controller">
+(()=>{
+  let deferredPrompt=null;
+  const box=document.getElementById('cdpaInstallPrompt');
+  const installBtn=document.getElementById('cdpaInstallNow');
+  const closeBtn=document.getElementById('cdpaInstallLater');
+  const standalone=window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone===true;
+  if(!standalone && box){
+    window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;box.style.display='flex';});
+    installBtn?.addEventListener('click',async()=>{if(!deferredPrompt)return;deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;box.style.display='none';});
+    window.addEventListener('appinstalled',()=>{box.style.display='none';deferredPrompt=null;});
+    closeBtn?.addEventListener('click',()=>{box.style.display='none';});
+  }
+  if('serviceWorker' in navigator && location.protocol==='https:') {
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('CDPA offline support registration failed:',err)));
+  }
+})();
 </script>
 </body>
 </html>
