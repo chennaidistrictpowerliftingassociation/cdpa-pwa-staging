@@ -72,9 +72,9 @@ header nav ul{display:flex;flex-direction:row;gap:6px;list-style:none;margin:0;p
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="CDPA">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
 
 </head>
 <body>
@@ -1307,7 +1307,7 @@ function cdpaPrintFrontBackIDCard(cfg){
     closeBtn?.addEventListener('click',()=>{box.style.display='none';});
   }
   if('serviceWorker' in navigator && location.protocol==='https:') {
-    window.addEventListener('load',()=>navigator.serviceWorker.register('/service-worker.js').catch(err=>console.warn('CDPA offline support registration failed:',err)));
+    window.addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(err=>console.warn('CDPA offline support registration failed:',err)));
   }
 })();
 </script>

@@ -1,0 +1,18 @@
+CDPA PWA STAGING – UPDATED PACKAGE
+
+இந்த ZIP-ல் index.html, manifest.webmanifest, service-worker.js மற்றும் மூன்று Icon PNG படங்கள் உள்ளன.
+
+GitHub Repository: cdpa-pwa-staging
+அனைத்து கோப்புகளையும் Repository-யின் ROOT பகுதியில் Upload செய்யவும்.
+icons என்ற Folder உருவாக்க வேண்டாம்.
+
+Root-ல் இருக்க வேண்டிய கோப்புகள்:
+index.html
+manifest.webmanifest
+service-worker.js
+icon-192.png
+icon-512.png
+icon-maskable-512.png
+
+ஏற்கெனவே உள்ள கோப்புகளை அதே பெயரில் மாற்றி Upload செய்து Commit changes செய்யவும்.
+இந்த Staging தளத்தில் உண்மையான உறுப்பினர் தனிப்பட்ட தரவுகளைப் பயன்படுத்துவதற்கு முன் பாதுகாப்பு சோதனை செய்யவும்.
